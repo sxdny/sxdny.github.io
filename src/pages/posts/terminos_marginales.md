@@ -38,7 +38,7 @@ No hace falta entender la fórmula, lo único que hay que tener en cuenta es que
 
 Como el agua es abundante, disponer de una unidad más de agua no genera prácticamente ningún tipo de satisfacción. Puede que tengas unos 50 vasos de agua, uno más no va a cambiar nada. En cambio, los diamantes al ser escasos te generan muchísima más satisfacción (puede que pases de 0 a 1), y por eso las personas están dispuestas a pagar más por los diamantes que por el agua.
 
-**Un tomador de decisiones racional emprende una acción si y solo si el beneficio marginal de esta acción es mayor al coste marginal.**Este principio explica por qué las compañías aéreas están dispuestas a vender un boleto a un precio inferior al costo promedio y por qué las personas lo están a pagar más por los diamantes que por un vaso de agua.
+**Un tomador de decisiones racional emprende una acción si y solo si el beneficio marginal de esta acción es mayor al coste marginal.** Este principio explica por qué las compañías aéreas están dispuestas a vender un boleto a un precio inferior al costo promedio y por qué las personas lo están a pagar más por los diamantes que por un vaso de agua.
 
 
 
