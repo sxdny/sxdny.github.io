@@ -1,42 +1,45 @@
 ---
 import Default from "@/layouts/default.astro";
 import { getTagsPaths, getPrettyTag } from "@/lib/tags";
-import { getPostsWithTag} from "@/lib/posts"
+import { getPostsWithTag } from "@/lib/posts";
 import { Button } from "@/components/ui/button";
 
 const { tag } = Astro.params;
 
 export function getStaticPaths() {
-    return getTagsPaths();
+  return getTagsPaths();
 }
 
 let postsWithTag = getPostsWithTag(tag);
 ---
 
 <Default title="sidneysilva.me - About me">
-    <div class="flex flex-col gap-6">
-        <header class="flex items-center gap-2">
-            <h1 class="dark:text-neutral-400 text-neutral-700 text-4xl">Tags</h1>
-            <span class="dark:text-neutral-400 text-neutral-700 text-3xl font-medium">/</span>
-            <span class="text-3xl"> {getPrettyTag(tag)} </span>
-        </header>
-        <div>
-          {
-          postsWithTag.map((post) => (
-            <li class="font-light text-md list-disc flex items-center gap-2">
-              <span class="text-neutral-500 dark:text-neutral-400">{post.frontmatter.date}</span>
-              <a href={post.url}>
-                <Button
-                  className="p-0 font-normal text-md underline dark:hover:text-lime-300 hover:text-lime-600  cursor-pointer"
-                  variant="link"
-                >
-                  {post.frontmatter.title}
-                </Button>
-              </a>
-            </li>
-          ))
-        }
-        </div>
-        
+  <div class="flex flex-col gap-6">
+    <header class="flex items-center gap-2">
+      <h1 class="dark:text-neutral-400 text-neutral-700 text-4xl">Tags</h1>
+      <span class="dark:text-neutral-400 text-neutral-700 text-3xl font-medium"
+        >/</span
+      >
+      <span class="text-3xl"> {getPrettyTag(tag)} </span>
+    </header>
+    <div>
+      {
+        postsWithTag.map((post) => (
+          <li class="md:flex-row md:items-left flex-col font-light text-md list-disc md:items-center flex md:gap-2">
+            <span class="font-mono md:order-first order-last text-neutral-500 dark:text-neutral-400">
+              {post.frontmatter.date}
+            </span>
+            <a href={post.url}>
+              <Button
+                className="p-0 md:order-last order-first font-normal text-md underline dark:hover:text-lime-300 hover:text-lime-600  cursor-pointer"
+                variant="link"
+              >
+                {post.frontmatter.title}
+              </Button>
+            </a>
+          </li>
+        ))
+      }
     </div>
+  </div>
 </Default>
