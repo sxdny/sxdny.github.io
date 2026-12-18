@@ -1,0 +1,279 @@
+---
+import Default from "@/layouts/default.astro";
+import { Button } from "@/components/ui/button";
+import { stats, fmtKm, fmtPace, fmtDuration, fmtDate, MONTHS_SHORT } from "@/lib/running";
+
+// Cuenta de Instagram donde publico los entrenos
+const INSTAGRAM = "sbontherun";
+
+const s = stats;
+const latest = [...s.runs].reverse();
+
+/* ---- gráfico de km por mes ---- */
+const BW = 640, BH = 220, BPAD = 28;
+const maxMonth = Math.max(1, ...s.months.map((m) => m.km));
+const colW = BW / 12;
+
+/* ---- gráfico de ritmo y distancia ---- */
+const PW = 640, PH = 260, PL = 48, PR = 44, PT = 12, PB = 28;
+const yearStart = Date.UTC(s.year, 0, 1), yearEnd = Date.UTC(s.year + 1, 0, 1);
+const px = (t: number) => PL + ((t - yearStart) / (yearEnd - yearStart)) * (PW - PL - PR);
+const plotH = PH - PT - PB;
+// eje izquierdo: ritmo (más rápido arriba)
+const paces = s.runs.map((r) => r.pace);
+const pMin = Math.floor((Math.min(...paces, 600) - 10) / 60) * 60;
+const pMax = Math.ceil((Math.max(...paces, 0) + 10) / 60) * 60;
+const py = (p: number) => PT + ((p - pMin) / (pMax - pMin)) * plotH;
+const paceTicks: number[] = [];
+for (let p = pMin; p <= pMax; p += 60) paceTicks.push(p);
+// eje derecho: distancia (más km arriba), con los mismos niveles de rejilla que el ritmo
+const steps = paceTicks.length - 1;
+const kmStep = Math.max(1, Math.ceil(Math.max(...s.runs.map((r) => r.km), 1) / steps));
+const kmMax = kmStep * steps;
+const dy = (km: number) => PT + (1 - km / kmMax) * plotH;
+const kmTicks = paceTicks.map((_, i) => kmMax - i * kmStep);
+
+const line = (pts: [number, number][]) =>
+  pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+const pacePath = line(s.runs.map((r) => [px(r.date.getTime()), py(r.pace)]));
+const kmPath = line(s.runs.map((r) => [px(r.date.getTime()), dy(r.km)]));
+
+/* ---- calendario ---- */
+const CELL = 11, GAP = 3;
+const weeksCount = Math.max(...s.calendar.map((d) => d.week)) + 1;
+const CW = weeksCount * (CELL + GAP), CH = 7 * (CELL + GAP) + 16;
+const maxDay = Math.max(1, ...s.calendar.map((d) => d.km));
+const level = (km: number) => (km === 0 ? 0 : Math.min(4, Math.ceil((km / maxDay) * 4)));
+const monthLabels = MONTHS_SHORT.map((label, i) => {
+  const first = s.calendar.find((d) => d.inYear && new Date(d.t).getUTCMonth() === i && new Date(d.t).getUTCDate() === 1);
+  return first ? { label, x: first.week * (CELL + GAP) } : null;
+}).filter(Boolean) as { label: string; x: number }[];
+
+const cards = [
+  { label: "Kilómetros", value: fmtKm(s.totalKm), unit: "km" },
+  { label: "Salidas", value: String(s.count), unit: "" },
+  { label: "Tiempo corriendo", value: fmtDuration(s.totalSec).replace(/:\d\d$/, ""), unit: "h" },
+  { label: "Ritmo medio", value: fmtPace(s.avgPace), unit: "/km" },
+];
+
+const records = [
+  s.longest && { label: "Salida más larga", value: `${fmtKm(s.longest.km, 2)} km`, date: fmtDate(s.longest) },
+  s.fastest5k && { label: "Ritmo más rápido (5 km o más)", value: `${fmtPace(s.fastest5k.pace)} /km`, date: `${fmtKm(s.fastest5k.km, 2)} km · ${fmtDate(s.fastest5k)}` },
+  s.fastest && s.fastest !== s.fastest5k && { label: "Ritmo más rápido", value: `${fmtPace(s.fastest.pace)} /km`, date: `${fmtKm(s.fastest.km, 2)} km · ${fmtDate(s.fastest)}` },
+  s.longestTime && { label: "Más tiempo seguido", value: fmtDuration(s.longestTime.seconds), date: fmtDate(s.longestTime) },
+].filter(Boolean) as { label: string; value: string; date: string }[];
+---
+
+<Default title="sidneysilva.me - Running">
+  <div class="flex flex-col gap-12">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-4xl">Running {s.year}</h1>
+      <p class="font-light text-lg dark:text-neutral-300">
+        Todas mis salidas a correr de este año. Publico cada entreno en Instagram:
+        <a href={`https://www.instagram.com/${INSTAGRAM}/`}>
+          <Button
+            className="p-0 text-lg underline dark:hover:text-lime-300 hover:text-lime-600 cursor-pointer"
+            variant="link">@{INSTAGRAM}</Button
+          >
+        </a>
+      </p>
+    </header>
+
+    <!-- Totales -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {
+        cards.map((c) => (
+          <div class="border rounded-lg p-4 md:p-5 flex flex-col gap-1">
+            <span class="text-sm text-neutral-500 dark:text-neutral-400">{c.label}</span>
+            <span class="font-mono text-2xl md:text-3xl tabular-nums whitespace-nowrap">
+              {c.value}
+              {c.unit && <span class="text-base text-neutral-500 dark:text-neutral-400"> {c.unit}</span>}
+            </span>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Récords -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-3xl">Récords</h2>
+      <ul class="grid md:grid-cols-2 gap-x-8 gap-y-4">
+        {
+          records.map((r) => (
+            <li class="flex justify-between items-baseline gap-4 border-b pb-3">
+              <span class="font-light dark:text-neutral-300">
+                {r.label}
+                <span class="block text-sm font-mono text-neutral-500 dark:text-neutral-400">{r.date}</span>
+              </span>
+              <span class="font-mono text-xl tabular-nums whitespace-nowrap">{r.value}</span>
+            </li>
+          ))
+        }
+        <li class="flex justify-between items-baseline gap-4 border-b pb-3">
+          <span class="font-light dark:text-neutral-300">
+            Racha de semanas seguidas
+            <span class="block text-sm font-mono text-neutral-500 dark:text-neutral-400">actual: {s.streak}</span>
+          </span>
+          <span class="font-mono text-xl tabular-nums">{s.bestStreak}</span>
+        </li>
+        {
+          s.kcalCount > 0 && (
+            <li class="flex justify-between items-baseline gap-4 border-b pb-3">
+              <span class="font-light dark:text-neutral-300">
+                Calorías quemadas
+                <span class="block text-sm font-mono text-neutral-500 dark:text-neutral-400">
+                  en {s.kcalCount} de {s.count} salidas
+                </span>
+              </span>
+              <span class="font-mono text-xl tabular-nums">{s.totalKcal.toLocaleString("es-ES")} kcal</span>
+            </li>
+          )
+        }
+      </ul>
+    </section>
+
+    <!-- Km por mes -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-3xl">Kilómetros por mes</h2>
+      <svg viewBox={`0 0 ${BW} ${BH + BPAD}`} class="w-full h-auto" role="img" aria-label="Kilómetros por mes">
+        {
+          s.months.map((m, i) => {
+            const h = (m.km / maxMonth) * (BH - 24);
+            const x = i * colW + colW * 0.18, w = colW * 0.64;
+            return (
+              <g>
+                <title>{`${m.label}: ${fmtKm(m.km)} km en ${m.count} salidas`}</title>
+                {m.km > 0 && <rect x={x} y={BH - h} width={w} height={h} rx="2" class="fill-neutral-900 dark:fill-neutral-100" />}
+                {m.km > 0 && (
+                  <text x={x + w / 2} y={BH - h - 6} text-anchor="middle" class="fill-neutral-500 dark:fill-neutral-400 font-mono" font-size="14">
+                    {Math.round(m.km)}
+                  </text>
+                )}
+                <text x={x + w / 2} y={BH + 18} text-anchor="middle" class="fill-neutral-500 dark:fill-neutral-400" font-size="14">
+                  {m.label}
+                </text>
+              </g>
+            );
+          })
+        }
+        <line x1="0" x2={BW} y1={BH} y2={BH} class="stroke-neutral-300 dark:stroke-neutral-700" />
+      </svg>
+    </section>
+
+    <!-- Ritmo y distancia -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-3xl">Evolución del ritmo</h2>
+      <p class="font-light dark:text-neutral-300 -mt-2">
+        Cada punto es una salida. El ritmo se lee en el eje izquierdo (más arriba, más rápido) y la distancia en el
+        derecho.
+      </p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral-500 dark:text-neutral-400">
+        <li class="flex items-center gap-2">
+          <span class="inline-block w-5 h-0.5 bg-lime-600 dark:bg-lime-300"></span> Ritmo (min/km)
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="inline-block w-5 h-0.5 bg-neutral-900 dark:bg-neutral-100"></span> Distancia (km)
+        </li>
+      </ul>
+      <svg viewBox={`0 0 ${PW} ${PH}`} class="w-full h-auto" role="img" aria-label="Ritmo y distancia de cada salida a lo largo del año">
+        {
+          paceTicks.map((p, i) => (
+            <g>
+              <line x1={PL} x2={PW - PR} y1={py(p)} y2={py(p)} class="stroke-neutral-200 dark:stroke-neutral-800" />
+              <text x={PL - 8} y={py(p) + 4} text-anchor="end" font-size="13" class="fill-lime-600 dark:fill-lime-300 font-mono">
+                {fmtPace(p)}
+              </text>
+              <text x={PW - PR + 8} y={py(p) + 4} text-anchor="start" font-size="13" class="fill-neutral-500 dark:fill-neutral-400 font-mono">
+                {kmTicks[i]}
+              </text>
+            </g>
+          ))
+        }
+        {
+          MONTHS_SHORT.map((m, i) => (
+            <text x={px(Date.UTC(s.year, i, 15))} y={PH - 6} text-anchor="middle" font-size="13" class="fill-neutral-500 dark:fill-neutral-400">
+              {m}
+            </text>
+          ))
+        }
+        <path d={kmPath} fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" class="stroke-neutral-900 dark:stroke-neutral-100" />
+        <path d={pacePath} fill="none" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" class="stroke-lime-600 dark:stroke-lime-300" />
+        {
+          s.runs.map((r) => (
+            <g>
+              <title>{`${fmtDate(r)}: ${fmtKm(r.km, 2)} km a ${fmtPace(r.pace)} /km`}</title>
+              <circle cx={px(r.date.getTime())} cy={dy(r.km)} r="3.5" class="fill-neutral-900 dark:fill-neutral-100 stroke-background" stroke-width="1.5" />
+              <circle cx={px(r.date.getTime())} cy={py(r.pace)} r="3.5" class="fill-lime-600 dark:fill-lime-300 stroke-background" stroke-width="1.5" />
+            </g>
+          ))
+        }
+      </svg>
+    </section>
+
+    <!-- Calendario -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-3xl">Calendario</h2>
+      <div class="overflow-x-auto">
+        <svg viewBox={`0 0 ${CW} ${CH}`} width={CW} height={CH} class="max-w-none md:w-full md:h-auto" role="img" aria-label="Días con salida a correr">
+          {
+            monthLabels.map((m) => (
+              <text x={m.x} y="10" font-size="10" class="fill-neutral-500 dark:fill-neutral-400">
+                {m.label}
+              </text>
+            ))
+          }
+          {
+            s.calendar.filter((d) => d.inYear).map((d) => {
+              const l = level(d.km);
+              const dt = new Date(d.t);
+              return (
+                <rect
+                  x={d.week * (CELL + GAP)}
+                  y={16 + d.dow * (CELL + GAP)}
+                  width={CELL}
+                  height={CELL}
+                  rx="2"
+                  class={l ? "fill-neutral-900 dark:fill-neutral-100" : "fill-neutral-200 dark:fill-neutral-800"}
+                  fill-opacity={l ? [0, 0.35, 0.55, 0.78, 1][l] : 1}
+                >
+                  <title>{`${dt.getUTCDate()} ${MONTHS_SHORT[dt.getUTCMonth()]}${d.km ? `: ${fmtKm(d.km, 2)} km` : ""}`}</title>
+                </rect>
+              );
+            })
+          }
+        </svg>
+      </div>
+    </section>
+
+    <!-- Todas las salidas -->
+    <section class="flex flex-col gap-4">
+      <h2 class="text-3xl">Todas las salidas</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left font-mono text-sm tabular-nums">
+          <thead class="text-neutral-500 dark:text-neutral-400 font-sans">
+            <tr class="border-b">
+              <th class="py-2 pr-4 font-normal">Fecha</th>
+              <th class="py-2 pr-4 font-normal text-right">Distancia</th>
+              <th class="py-2 pr-4 font-normal text-right">Tiempo</th>
+              <th class="py-2 pr-4 font-normal text-right">Ritmo</th>
+              <th class="py-2 font-normal text-right">kcal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              latest.map((r) => (
+                <tr class="border-b">
+                  <td class="py-2 pr-4">{r.iso.split("-").reverse().join("-")}</td>
+                  <td class="py-2 pr-4 text-right">{fmtKm(r.km, 2)} km</td>
+                  <td class="py-2 pr-4 text-right">{fmtDuration(r.seconds)}</td>
+                  <td class="py-2 pr-4 text-right">{fmtPace(r.pace)} /km</td>
+                  <td class="py-2 text-right text-neutral-500 dark:text-neutral-400">{r.kcal ?? "–"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Default>

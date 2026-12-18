@@ -2,10 +2,12 @@
 import Default from "@/layouts/default.astro";
 import PostsView from "@/components/posts-view.astro"
 import TagsView from "@/components/tags-view.astro";
+import RunningWidget from "@/components/running-widget.astro";
 ---
 
 <Default title="sidneysilva.me">
   <div class="flex flex-col gap-8">
+    <RunningWidget />
     <PostsView />
     <TagsView />
   </div>

@@ -45,3 +45,16 @@ export function getDateArray(date: string): [number, number, number] {
 export function getPostDateArray(post: Post): [number, number, number] {
   return getDateArray(post.frontmatter.date);
 }
+
+/** "11-11-2026" (dd-mm-aaaa) -> timestamp */
+export function parsePostDate(d: string): number {
+  const [day, month, year] = d.split("-").map(Number);
+  return new Date(year, month - 1, day).getTime();
+}
+
+/** Publicaciones ordenadas de la más reciente a la más antigua. */
+export function getSortedPosts(): Array<Post> {
+  return [...getPosts()].sort(
+    (a, b) => parsePostDate(b.frontmatter.date) - parsePostDate(a.frontmatter.date),
+  );
+}

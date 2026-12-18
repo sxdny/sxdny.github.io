@@ -1,26 +1,49 @@
 ---
-import { Button } from "./ui/button"
-import { getTags } from "@/lib/tags";
+import { getTags, getPrettyTag, getUglyTag } from "@/lib/tags";
+import { getPosts } from "@/lib/posts";
 
-let tags = getTags();
+interface Props {
+  /** Muestra el enlace "Ver todo →" hacia /tags */
+  link?: boolean;
+}
+const { link = true } = Astro.props;
+
+const tags = getTags();
+const posts = getPosts();
+const countFor = (tag: String) =>
+  posts.filter((p) => p.frontmatter.tags.some((t) => getUglyTag(t) === tag)).length;
 ---
 
-<div class="flex flex-col gap-3">
-  <h1 class="text-4xl">Tags</h1>
-  <ul class="md:flex flex flex-wrap gap-2 text-lg dark:text-neutral-400 list-disc">
+<section class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-4">
+    <h1 class="text-4xl">Tags</h1>
+    {
+      link && (
+        <a
+          href="/tags"
+          class="group text-sm text-neutral-500 dark:text-neutral-400 hover:text-lime-600 dark:hover:text-lime-300 transition-colors whitespace-nowrap"
+        >
+          Ver todo <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
+        </a>
+      )
+    }
+  </div>
+
+  <ul class="flex flex-wrap gap-x-5 gap-y-2">
     {
       tags.map((tag) => (
-        <li class="font-light text-md list-none items-center gap-2">
-            <a href={`/tags/${tag}`}>
-            <Button
-              className="underline underline-offset-4 px-0 font-light text-md dark:hover:text-lime-300 hover:text-lime-600  cursor-pointer rounded-none"
-              variant="link"
-            >
-              {tag}
-            </Button>
+        <li>
+          <a
+            href={`/tags/${tag}`}
+            class="flex items-baseline gap-1.5 text-lg font-light underline underline-offset-4 decoration-neutral-300 dark:decoration-neutral-700 transition-colors hover:text-lime-600 dark:hover:text-lime-300 hover:decoration-current"
+          >
+            {getPrettyTag(tag)}
+            <span class="font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400">
+              {countFor(tag)}
+            </span>
           </a>
         </li>
       ))
     }
   </ul>
-</div>
+</section>

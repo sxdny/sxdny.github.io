@@ -148,3 +148,124 @@ h1, h2, h3, h4, h5 {
     @apply bg-background text-foreground;
   }
 }
+
+/* ---------- Lectura de publicaciones ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+.post-body {
+  --tw-prose-body: var(--color-neutral-800);
+  --tw-prose-invert-body: var(--color-neutral-300);
+  overflow-wrap: break-word;
+}
+
+/* Títulos con la fuente serif y sin negrita, separados del texto anterior */
+.post-body :where(h1, h2, h3, h4) {
+  font-weight: 400;
+  scroll-margin-top: 8rem;
+  margin-top: 2.2em;
+  margin-bottom: 0.5em;
+}
+.post-body :where(h1) { font-size: 2rem; line-height: 1.2; }
+.post-body :where(h2) { font-size: 1.6rem; line-height: 1.25; }
+.post-body :where(h3) { font-size: 1.3rem; }
+
+/* Las publicaciones ponen "---" justo debajo de los títulos: que sea una línea discreta */
+.post-body :where(h1, h2, h3) + hr {
+  margin-top: 0;
+  margin-bottom: 1.25em;
+}
+.post-body hr {
+  margin: 2.5em 0;
+}
+/* Los <br> sueltos entre párrafos ya no hacen falta: el espaciado viene de prose */
+.post-body > br {
+  display: none;
+}
+
+/* Enlaces */
+.post-body a {
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-neutral-300);
+  transition: color 0.15s;
+}
+.post-body a:hover {
+  color: var(--color-lime-600);
+  text-decoration-color: currentColor;
+}
+.dark .post-body a { text-decoration-color: var(--color-neutral-700); }
+.dark .post-body a:hover { color: var(--color-lime-300); }
+
+/* Citas: sin las comillas automáticas de prose (las citas ya llevan las suyas) */
+.post-body blockquote {
+  font-weight: 300;
+  border-left-width: 2px;
+  border-left-color: var(--color-lime-600);
+}
+.dark .post-body blockquote { border-left-color: var(--color-lime-300); }
+.post-body blockquote p::before,
+.post-body blockquote p::after {
+  content: none;
+}
+
+/* Código en línea */
+.post-body :not(pre) > code {
+  font-size: 0.85em;
+  font-weight: 400;
+  padding: 0.15em 0.4em;
+  border-radius: 0.3em;
+  background: var(--color-neutral-200);
+}
+.dark .post-body :not(pre) > code { background: var(--color-neutral-800); }
+.post-body :not(pre) > code::before,
+.post-body :not(pre) > code::after {
+  content: none;
+}
+
+/* Bloques de código */
+.post-body pre {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+/* Tablas: desplazables en móvil */
+.post-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.post-body :where(th, td) {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+}
+.post-body th {
+  background: var(--color-neutral-100);
+  font-weight: 500;
+}
+.dark .post-body th { background: var(--color-neutral-900); }
+
+/* Imágenes */
+.post-body img {
+  margin-inline: auto;
+  max-height: 32rem;
+  width: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-border);
+}
+
+/* Fórmulas largas */
+.post-body .katex-display {
+  margin: 1.5em 0;
+}
+
+::selection {
+  background: var(--color-lime-200);
+  color: var(--color-neutral-900);
+}

@@ -1,0 +1,51 @@
+---
+import Default from "@/layouts/default.astro";
+import { getSortedPosts } from "@/lib/posts";
+import { getPrettyTag, getUglyTag } from "@/lib/tags";
+
+const posts = getSortedPosts();
+---
+
+<Default title="sidneysilva.me - Publicaciones">
+  <div class="flex flex-col gap-8">
+    <header class="flex items-baseline justify-between gap-4">
+      <h1 class="text-4xl">Publicaciones</h1>
+      <span class="text-sm font-mono tabular-nums text-neutral-500 dark:text-neutral-400">
+        {posts.length}
+      </span>
+    </header>
+
+    <ul class="flex flex-col gap-8">
+      {
+        posts.map((post) => (
+          <li class="flex flex-col gap-1.5">
+            <span class="font-mono text-sm tabular-nums text-neutral-500 dark:text-neutral-400">
+              {post.frontmatter.date}
+            </span>
+            <a
+              href={post.url}
+              class="text-2xl underline underline-offset-4 decoration-neutral-300 dark:decoration-neutral-700 hover:text-lime-600 dark:hover:text-lime-300 hover:decoration-current transition-colors w-fit"
+            >
+              {post.frontmatter.title}
+            </a>
+            {post.frontmatter.description && (
+              <p class="text-lg font-light dark:text-neutral-300">{post.frontmatter.description}</p>
+            )}
+            <ul class="flex flex-wrap gap-x-4 gap-y-1">
+              {post.frontmatter.tags.map((tag) => (
+                <li>
+                  <a
+                    href={`/tags/${getUglyTag(tag)}`}
+                    class="text-sm font-light text-neutral-500 dark:text-neutral-400 underline underline-offset-4 decoration-neutral-300 dark:decoration-neutral-700 hover:text-lime-600 dark:hover:text-lime-300 hover:decoration-current transition-colors"
+                  >
+                    {getPrettyTag(tag)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Default>

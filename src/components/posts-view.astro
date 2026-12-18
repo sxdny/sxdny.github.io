@@ -1,40 +1,50 @@
 ---
-import { Button } from "./ui/button";
 import type { Post } from "@/lib/posts";
+import { getSortedPosts } from "@/lib/posts";
+import { getPrettyTag } from "@/lib/tags";
 
-const posts: Post[] = Object.values(
-  import.meta.glob("/src/pages/posts/*.md", { eager: true }),
-);
+interface Props {
+  /** Cuántas publicaciones mostrar (por defecto, las 5 más recientes) */
+  limit?: number;
+}
+const { limit = 5 } = Astro.props;
 
-// TODO: Pasar a otro archivo. Aquí solo quiero mostrar
-const parseDate = (d: string): number => {
-  const [day, month, year] = d.split("-").map(Number);
-  return new Date(year, month - 1, day).getTime();
-};
-
-// ordenar las publicaciones por la fecha
-const sortedPosts = [...posts].sort(
-  (a, b) => parseDate(b.frontmatter.date) - parseDate(a.frontmatter.date),
-);
+const allPosts = getSortedPosts();
+const sortedPosts = allPosts.slice(0, limit);
 ---
 
-<div class="flex flex-col gap-3">
-  <h1 class="text-4xl">Publicaciones</h1>
-  <ul class=" text-lg dark:text-neutral-300 list-disc py-1">
+<section class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between gap-4">
+    <h1 class="text-4xl">Publicaciones</h1>
+    <a
+      href="/posts"
+      class="group text-sm text-neutral-500 dark:text-neutral-400 hover:text-lime-600 dark:hover:text-lime-300 transition-colors whitespace-nowrap"
+    >
+      Ver todo <span class="font-mono tabular-nums">({allPosts.length})</span>
+      <span class="inline-block transition-transform group-hover:translate-x-1">→</span>
+    </a>
+  </div>
+
+  <ul class="flex flex-col">
     {
       sortedPosts.map((post: Post) => (
-        <li class="md:flex-row md:items-left flex-col font-light text-md list-disc md:items-center flex md:gap-2">
-          <span class="font-mono md:order-first order-last text-neutral-500 dark:text-neutral-400">{post.frontmatter.date}</span>
-          <a href={post.url}>
-            <Button
-              className="p-0 md:order-last order-first font-normal text-md underline dark:hover:text-lime-300 hover:text-lime-600  cursor-pointer"
-              variant="link"
-            >
+        <li>
+          <a
+            href={post.url}
+            class="group flex flex-col md:flex-row md:items-baseline gap-0 md:gap-4 py-1.5"
+          >
+            <span class="font-mono text-sm tabular-nums text-neutral-500 dark:text-neutral-400 md:w-24 shrink-0 order-last md:order-first">
+              {post.frontmatter.date}
+            </span>
+            <span class="flex-1 text-lg underline underline-offset-4 decoration-neutral-300 dark:decoration-neutral-700 group-hover:text-lime-600 dark:group-hover:text-lime-300 group-hover:decoration-current transition-colors">
               {post.frontmatter.title}
-            </Button>
+            </span>
+            <span class="hidden md:block text-sm font-light text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+              {post.frontmatter.tags.map((t) => getPrettyTag(t)).join(" · ")}
+            </span>
           </a>
         </li>
       ))
     }
   </ul>
-</div>
+</section>
