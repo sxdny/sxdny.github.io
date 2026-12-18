@@ -156,8 +156,22 @@ html {
 
 .post-body {
   --tw-prose-body: var(--color-neutral-800);
-  --tw-prose-invert-body: var(--color-neutral-300);
   overflow-wrap: break-word;
+}
+/* En modo oscuro: texto claro. Va aparte porque esta regla (fuera de @layer) tiene
+   prioridad sobre dark:prose-invert y, si no, se quedaba el color del modo claro. */
+.dark .post-body {
+  --tw-prose-body: var(--color-neutral-200);
+  --tw-prose-headings: var(--color-neutral-50);
+  --tw-prose-bold: var(--color-neutral-50);
+  --tw-prose-links: var(--color-neutral-50);
+  --tw-prose-quotes: var(--color-neutral-200);
+  --tw-prose-bullets: var(--color-neutral-500);
+  --tw-prose-counters: var(--color-neutral-400);
+  --tw-prose-code: var(--color-neutral-100);
+  --tw-prose-hr: var(--color-neutral-800);
+  --tw-prose-th-borders: var(--color-neutral-700);
+  --tw-prose-td-borders: var(--color-neutral-800);
 }
 
 /* Títulos con la fuente serif y sin negrita, separados del texto anterior */

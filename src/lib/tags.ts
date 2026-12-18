@@ -26,8 +26,6 @@ export function getTagsPaths(): Path[] {
   return paths;
 }
 
-const posts = getPosts();
-
 function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1)
 }
@@ -77,6 +75,9 @@ export function getUglyTag(tag: String) {
 
 // Return unique tags from posts.
 export function getTags() {
+  // getPosts() se llama aquí y no al cargar el módulo: si no, falla por la
+  // importación circular (publicación -> layout -> posts.ts -> publicaciones).
+  const posts = getPosts();
   let tagsList: Array<String> = [];
   posts.forEach((post: Post) => {
     post.frontmatter.tags.forEach((tag: String) => {
